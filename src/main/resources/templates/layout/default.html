@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title th:text="${title} ?: 'EasySSO'">EasySSO</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary-color: #206bc4;
+            --background-color: #f8f9fa;
+        }
+        
+        body {
+            background-color: var(--background-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .page-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 1rem;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 页面内容区域 -->
+    <div class="page-content" th:fragment="content">
+        <!-- 子页面内容将插入这里 -->
+    </div>
+    
+    <!-- 底部版权 -->
+    <div class="footer" th:fragment="footer">
+        © 2025 EasySSO · 企业统一认证中心
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" th:fragment="scripts"></script>
+</body>
+</html>

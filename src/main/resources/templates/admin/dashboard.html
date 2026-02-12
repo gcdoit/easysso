@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/fragments/layout :: head('仪表盘')}">
+    <style>
+        .stat-card {
+            border-left: 4px solid;
+        }
+        
+        .stat-card.primary {
+            border-color: #206bc4;
+        }
+        
+        .stat-card.success {
+            border-color: #28a745;
+        }
+        
+        .stat-card.warning {
+            border-color: #ffc107;
+        }
+        
+        .stat-card.danger {
+            border-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav th:replace="~{admin/fragments/layout :: navbar}"></nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左侧菜单栏 -->
+            <nav th:replace="~{admin/fragments/layout :: sidebar('dashboard')}"></nav>
+
+            <!-- 主内容区域 -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">仪表盘</h1>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card stat-card primary">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-subtitle mb-2 text-muted">用户总数</h6>
+                                        <h2 class="card-title mb-0" th:text="${totalUsers}">0</h2>
+                                    </div>
+                                    <div class="fs-1">👥</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card stat-card success">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-subtitle mb-2 text-muted">客户端总数</h6>
+                                        <h2 class="card-title mb-0" th:text="${totalClients}">0</h2>
+                                    </div>
+                                    <div class="fs-1">🔑</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card stat-card warning">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-subtitle mb-2 text-muted">今日登录</h6>
+                                        <h2 class="card-title mb-0" th:text="${todayLogins}">0</h2>
+                                    </div>
+                                    <div class="fs-1">📈</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="card stat-card danger">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-subtitle mb-2 text-muted">锁定账户</h6>
+                                        <h2 class="card-title mb-0" th:text="${lockedUsers}">0</h2>
+                                    </div>
+                                    <div class="fs-1">🔒</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最近审计日志 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">最近审计日志</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>操作人</th>
+                                        <th>操作类型</th>
+                                        <th>目标</th>
+                                        <th>详情</th>
+                                        <th>IP地址</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="log : ${recentAuditLogs}">
+                                        <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                                        <td th:text="${log.username}"></td>
+                                        <td>
+                                            <span class="badge bg-primary" th:text="${log.action}"></span>
+                                        </td>
+                                        <td th:text="${log.targetType + ':' + log.targetId}"></td>
+                                        <td th:text="${log.detail}"></td>
+                                        <td th:text="${log.ipAddress}"></td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(recentAuditLogs)}">
+                                        <td colspan="6" class="text-center text-muted">暂无审计日志</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <div th:replace="~{admin/fragments/layout :: scripts}"></div>
+</body>
+</html>

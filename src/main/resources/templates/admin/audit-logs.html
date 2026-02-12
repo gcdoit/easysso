@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{admin/fragments/layout :: head('审计日志')}"></head>
+
+<body>
+    <!-- 顶部导航栏 -->
+    <nav th:replace="~{admin/fragments/layout :: navbar}"></nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左侧菜单栏 -->
+            <nav th:replace="~{admin/fragments/layout :: sidebar('audit-logs')}"></nav>
+
+            <!-- 主内容区域 -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <div
+                    class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">审计日志</h1>
+                </div>
+
+                <!-- 筛选栏 -->
+                <form th:action="@{/admin/audit-logs}" method="get" class="card mb-3">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-2">
+                                <label for="action" class="form-label">操作类型</label>
+                                <select class="form-select" id="action" name="action">
+                                    <option value="">全部</option>
+                                    <option value="CREATE_USER" th:selected="${action == 'CREATE_USER'}">创建用户</option>
+                                    <option value="UPDATE_USER" th:selected="${action == 'UPDATE_USER'}">更新用户</option>
+                                    <option value="DELETE_USER" th:selected="${action == 'DELETE_USER'}">删除用户</option>
+                                    <option value="ENABLE_USER" th:selected="${action == 'ENABLE_USER'}">启用用户</option>
+                                    <option value="DISABLE_USER" th:selected="${action == 'DISABLE_USER'}">禁用用户</option>
+                                    <option value="UNLOCK_USER" th:selected="${action == 'UNLOCK_USER'}">解锁用户</option>
+                                    <option value="RESET_PASSWORD" th:selected="${action == 'RESET_PASSWORD'}">重置密码
+                                    </option>
+                                    <option value="CREATE_CLIENT" th:selected="${action == 'CREATE_CLIENT'}">创建客户端
+                                    </option>
+                                    <option value="UPDATE_CLIENT" th:selected="${action == 'UPDATE_CLIENT'}">更新客户端
+                                    </option>
+                                    <option value="DELETE_CLIENT" th:selected="${action == 'DELETE_CLIENT'}">删除客户端
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="startTime" class="form-label">开始时间</label>
+                                <input type="datetime-local" class="form-control" id="startTime" name="startTime"
+                                    th:value="${startTime}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="endTime" class="form-label">结束时间</label>
+                                <input type="datetime-local" class="form-control" id="endTime" name="endTime"
+                                    th:value="${endTime}">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="size" class="form-label">每页显示</label>
+                                <select class="form-select" id="size" name="size">
+                                    <option value="20" th:selected="${auditLogs.pageSize == 20}">20条</option>
+                                    <option value="50" th:selected="${auditLogs.pageSize == 50}">50条</option>
+                                    <option value="100" th:selected="${auditLogs.pageSize == 100}">100条</option>
+                                    <option value="200" th:selected="${auditLogs.pageSize == 200}">200条</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">搜索</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- 审计日志表格 -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>操作人</th>
+                                        <th>操作类型</th>
+                                        <th>目标类型</th>
+                                        <th>目标ID</th>
+                                        <th>详情</th>
+                                        <th>来源IP</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="log : ${auditLogs.content}">
+                                        <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                                        <td th:text="${log.username}"></td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${#strings.startsWith(log.action, 'CREATE')} ? 'bg-success' : 
+                                                                   (${#strings.startsWith(log.action, 'DELETE')} ? 'bg-danger' : 
+                                                                   (${#strings.startsWith(log.action, 'UPDATE')} ? 'bg-primary' : 'bg-secondary'))"
+                                                  th:text="${log.action}"></span>
+                                        </td>
+                                        <td th:text="${log.targetType}"></td>
+                                        <td><code th:text="${log.targetId}"></code></td>
+                                        <td th:text="${log.detail}"></td>
+                                        <td th:text="${log.ipAddress}"></td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(auditLogs.content)}">
+                                        <td colspan="7" class="text-center text-muted">暂无审计日志</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 智能分页 -->
+                        <nav th:if="${auditLogs.totalPages > 1}">
+                            <ul class="pagination justify-content-center">
+                                <!-- 上一页 -->
+                                <li class="page-item" th:classappend="${auditLogs.currentPage == 0} ? 'disabled'">
+                                    <a class="page-link" 
+                                       th:href="${auditLogs.currentPage > 0} ? @{/admin/audit-logs(page=${auditLogs.currentPage - 1}, size=${auditLogs.pageSize}, action=${action}, startTime=${startTime}, endTime=${endTime})} : '#'"
+                                       aria-label="上一页">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                
+                                <!-- 首页 (当前页 > 2 时显示) -->
+                                <li class="page-item" th:if="${auditLogs.currentPage > 2}">
+                                    <a class="page-link" th:href="@{/admin/audit-logs(page=0, size=${auditLogs.pageSize}, action=${action}, startTime=${startTime}, endTime=${endTime})}">1</a>
+                                </li>
+                                
+                                <!-- 省略号 (当前页 > 3 时显示) -->
+                                <li class="page-item disabled" th:if="${auditLogs.currentPage > 3}">
+                                    <span class="page-link">...</span>
+                                </li>
+                                
+                                <!-- 当前页附近的页码 (显示前2页、当前页、后2页) -->
+                                <th:block th:with="startPage=${auditLogs.currentPage - 2 < 0 ? 0 : auditLogs.currentPage - 2}, 
+                                                  endPage=${auditLogs.currentPage + 2 >= auditLogs.totalPages ? auditLogs.totalPages - 1 : auditLogs.currentPage + 2}">
+                                    <li class="page-item" 
+                                        th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                        th:classappend="${i == auditLogs.currentPage} ? 'active'">
+                                        <a class="page-link" 
+                                           th:href="@{/admin/audit-logs(page=${i}, size=${auditLogs.pageSize}, action=${action}, startTime=${startTime}, endTime=${endTime})}" 
+                                           th:text="${i + 1}"></a>
+                                    </li>
+                                </th:block>
+                                
+                                <!-- 省略号 (当前页 < 总页数-4 时显示) -->
+                                <li class="page-item disabled" th:if="${auditLogs.currentPage < auditLogs.totalPages - 4}">
+                                    <span class="page-link">...</span>
+                                </li>
+                                
+                                <!-- 末页 (当前页 < 总页数-3 时显示) -->
+                                <li class="page-item" th:if="${auditLogs.currentPage < auditLogs.totalPages - 3}">
+                                    <a class="page-link" 
+                                       th:href="@{/admin/audit-logs(page=${auditLogs.totalPages - 1}, size=${auditLogs.pageSize}, action=${action}, startTime=${startTime}, endTime=${endTime})}"
+                                       th:text="${auditLogs.totalPages}"></a>
+                                </li>
+                                
+                                <!-- 下一页 -->
+                                <li class="page-item" th:classappend="${auditLogs.currentPage >= auditLogs.totalPages - 1} ? 'disabled'">
+                                    <a class="page-link" 
+                                       th:href="${auditLogs.currentPage < auditLogs.totalPages - 1} ? @{/admin/audit-logs(page=${auditLogs.currentPage + 1}, size=${auditLogs.pageSize}, action=${action}, startTime=${startTime}, endTime=${endTime})} : '#'"
+                                       aria-label="下一页">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                            
+                            <!-- 分页信息 -->
+                            <div class="text-center text-muted small mt-2">
+                                共 <strong th:text="${auditLogs.totalElements}">0</strong> 条记录，
+                                当前第 <strong th:text="${auditLogs.currentPage + 1}">1</strong> / <strong th:text="${auditLogs.totalPages}">1</strong> 页
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <div th:replace="~{admin/fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>错误 - EasySSO</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .error-card {
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .error-icon {
+            font-size: 4rem;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-card">
+        <div class="card shadow">
+            <div class="card-body p-5 text-center">
+                <div class="error-icon mb-3">⚠️</div>
+                <h2 th:text="${errorCode != null} ? ${errorCode} : '错误'">错误</h2>
+                <p class="text-muted" th:text="${errorMessage != null} ? ${errorMessage} : '发生了一个错误'">发生了一个错误</p>
+                
+                <div th:if="${statusCode}" class="mt-3">
+                    <small class="text-muted">状态码: <span th:text="${statusCode}"></span></small>
+                </div>
+                
+                <div th:if="${validationErrors}" class="alert alert-danger mt-3 text-start">
+                    <strong>验证错误：</strong>
+                    <ul class="mb-0">
+                        <li th:each="error : ${validationErrors}">
+                            <span th:text="${error.key}"></span>: <span th:text="${error.value}"></span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="mt-4">
+                    <a th:href="@{/admin}" class="btn btn-primary">返回首页</a>
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary">返回上一页</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

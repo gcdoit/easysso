@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/fragments/layout :: head('客户端管理')}"></head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav th:replace="~{admin/fragments/layout :: navbar}"></nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左侧菜单栏 -->
+            <nav th:replace="~{admin/fragments/layout :: sidebar('clients')}"></nav>
+
+            <!-- 主内容区域 -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">客户端管理</h1>
+                    <a th:href="@{/admin/clients/create}" class="btn btn-primary">新建客户端</a>
+                </div>
+
+                <!-- 消息提示 -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${clientSecret}" class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <strong>重要！</strong> Client Secret: <code th:text="${clientSecret}"></code>
+                    <br><small>请妥善保存，后续将无法再次查看。</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- 筛选栏 -->
+                <div class="d-flex justify-content-end mb-3">
+                    <form th:action="@{/admin/clients}" method="get" class="d-flex gap-2">
+                        <select class="form-select" name="size" onchange="this.form.submit()" style="width: auto;">
+                            <option value="20" th:selected="${clients.pageSize == 20}">每页20条</option>
+                            <option value="50" th:selected="${clients.pageSize == 50}">每页50条</option>
+                            <option value="100" th:selected="${clients.pageSize == 100}">每页100条</option>
+                        </select>
+                    </form>
+                </div>
+
+                <!-- 客户端列表表格 -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Client ID</th>
+                                        <th>客户端名称</th>
+                                        <th>授权类型</th>
+                                        <th>Scope</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="client : ${clients.content}">
+                                        <td><code th:text="${client.clientId}"></code></td>
+                                        <td th:text="${client.clientName}"></td>
+                                        <td>
+                                            <span th:each="grantType : ${client.authorizationGrantTypes}" 
+                                                  class="badge bg-info me-1" 
+                                                  th:text="${grantType}"></span>
+                                        </td>
+                                        <td>
+                                            <span th:each="scope : ${client.scopes}" 
+                                                  class="badge bg-secondary me-1" 
+                                                  th:text="${scope}"></span>
+                                        </td>
+                                        <td th:text="${#temporals.format(client.clientIdIssuedAt, 'yyyy-MM-dd HH:mm')}"></td>
+                                        <td>
+                                            <a th:href="@{/admin/clients/{id}/edit(id=${client.id})}" class="btn btn-sm btn-outline-primary">编辑</a>
+                                            
+                                            <form th:action="@{/admin/clients/{id}/delete(id=${client.id})}" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定删除此客户端吗？')">删除</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 智能分页 -->
+                        <nav th:if="${clients.totalPages > 1}">
+                            <ul class="pagination justify-content-center">
+                                <!-- 上一页 -->
+                                <li class="page-item" th:classappend="${clients.currentPage == 0} ? 'disabled'">
+                                    <a class="page-link" 
+                                       th:href="${clients.currentPage > 0} ? @{/admin/clients(page=${clients.currentPage - 1}, size=${clients.pageSize})} : '#'"
+                                       aria-label="上一页">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                
+                                <!-- 首页 (当前页 > 2 时显示) -->
+                                <li class="page-item" th:if="${clients.currentPage > 2}">
+                                    <a class="page-link" th:href="@{/admin/clients(page=0, size=${clients.pageSize})}">1</a>
+                                </li>
+                                
+                                <!-- 省略号 (当前页 > 3 时显示) -->
+                                <li class="page-item disabled" th:if="${clients.currentPage > 3}">
+                                    <span class="page-link">...</span>
+                                </li>
+                                
+                                <!-- 当前页附近的页码 (显示前2页、当前页、后2页) -->
+                                <th:block th:with="startPage=${clients.currentPage - 2 < 0 ? 0 : clients.currentPage - 2}, 
+                                                  endPage=${clients.currentPage + 2 >= clients.totalPages ? clients.totalPages - 1 : clients.currentPage + 2}">
+                                    <li class="page-item" 
+                                        th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                        th:classappend="${i == clients.currentPage} ? 'active'">
+                                        <a class="page-link" 
+                                           th:href="@{/admin/clients(page=${i}, size=${clients.pageSize})}" 
+                                           th:text="${i + 1}"></a>
+                                    </li>
+                                </th:block>
+                                
+                                <!-- 省略号 (当前页 < 总页数-4 时显示) -->
+                                <li class="page-item disabled" th:if="${clients.currentPage < clients.totalPages - 4}">
+                                    <span class="page-link">...</span>
+                                </li>
+                                
+                                <!-- 末页 (当前页 < 总页数-3 时显示) -->
+                                <li class="page-item" th:if="${clients.currentPage < clients.totalPages - 3}">
+                                    <a class="page-link" 
+                                       th:href="@{/admin/clients(page=${clients.totalPages - 1}, size=${clients.pageSize})}"
+                                       th:text="${clients.totalPages}"></a>
+                                </li>
+                                
+                                <!-- 下一页 -->
+                                <li class="page-item" th:classappend="${clients.currentPage >= clients.totalPages - 1} ? 'disabled'">
+                                    <a class="page-link" 
+                                       th:href="${clients.currentPage < clients.totalPages - 1} ? @{/admin/clients(page=${clients.currentPage + 1}, size=${clients.pageSize})} : '#'"
+                                       aria-label="下一页">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                            
+                            <!-- 分页信息 -->
+                            <div class="text-center text-muted small mt-2">
+                                共 <strong th:text="${clients.totalElements}">0</strong> 条记录，
+                                当前第 <strong th:text="${clients.currentPage + 1}">1</strong> / <strong th:text="${clients.totalPages}">1</strong> 页
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <div th:replace="~{admin/fragments/layout :: scripts}"></div>
+</body>
+</html>

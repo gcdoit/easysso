@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>授权确认 - EasySSO</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .consent-card {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .card {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: none;
+        }
+        
+        .app-info {
+            text-align: center;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 1.5rem;
+        }
+        
+        .app-info img {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .app-info h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        
+        .app-info p {
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+        
+        .scope-item {
+            padding: 0.75rem;
+            border: 1px solid #e9ecef;
+            border-radius: 0.375rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+        
+        .scope-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .scope-item.previously-approved {
+            background-color: #e8f4f8;
+            border-color: #b8dae6;
+        }
+        
+        .scope-name {
+            font-weight: 600;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+        }
+        
+        .scope-name .badge {
+            margin-left: 0.5rem;
+        }
+        
+        .scope-description {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        
+        .btn-group-full {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="consent-card">
+        <div class="card">
+            <div class="card-body p-4">
+                <!-- 应用信息 -->
+                <div class="app-info">
+                    <img th:src="@{/img/logo.svg}" alt="App Logo">
+                    <h2 th:text="${clientName}">应用名称</h2>
+                    <p>请求访问您的以下信息</p>
+                </div>
+                
+                <!-- 用户信息 -->
+                <div class="alert alert-info mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                        <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path>
+                        <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+                    </svg>
+                    当前用户：<strong th:text="${principalName}">username</strong>
+                </div>
+                
+                <!-- 授权表单 -->
+                <form th:action="@{/oauth2/authorize}" method="post">
+                    <input type="hidden" name="client_id" th:value="${clientId}">
+                    <input type="hidden" name="state" th:value="${state}">
+                    
+                    <!-- Scope 列表 -->
+                    <div class="mb-3">
+                        <label class="form-label">请选择授权范围：</label>
+                        <div th:each="scopeInfo : ${scopes}" 
+                             th:class="${scopeInfo.previouslyApproved} ? 'scope-item previously-approved' : 'scope-item'">
+                            <label class="form-check mb-0">
+                                <input 
+                                    type="checkbox" 
+                                    class="form-check-input" 
+                                    name="scope" 
+                                    th:value="${scopeInfo.scope}"
+                                    th:checked="${scopeInfo.previouslyApproved}"
+                                    th:disabled="${scopeInfo.previouslyApproved}"
+                                >
+                                <span class="form-check-label d-block">
+                                    <div class="scope-name">
+                                        <span th:text="${scopeInfo.displayName}">权限名称</span>
+                                        <span th:if="${scopeInfo.previouslyApproved}" class="badge bg-info">已授权</span>
+                                    </div>
+                                    <div class="scope-description" th:text="${scopeInfo.description}">权限描述</div>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- 提示信息 -->
+                    <div class="alert alert-warning mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                            <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+                            <path d="M12 8l0 4"></path>
+                            <path d="M12 16l.01 0"></path>
+                        </svg>
+                        请仔细检查授权范围。授权后，该应用将能够访问您选择的信息。
+                    </div>
+                    
+                    <!-- CSRF Token -->
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    
+                    <!-- 按钮组 -->
+                    <div class="btn-group-full">
+                        <button type="submit" name="consent_action" value="approve" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M5 12l5 5l10 -10"></path>
+                            </svg>
+                            同意授权
+                        </button>
+                        <button type="submit" name="consent_action" value="deny" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M18 6l-12 12"></path>
+                                <path d="M6 6l12 12"></path>
+                            </svg>
+                            拒绝
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 版权信息 -->
+        <div class="text-center mt-3">
+            <small class="text-white opacity-75">
+                © 2025 EasySSO · 企业统一认证中心
+            </small>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

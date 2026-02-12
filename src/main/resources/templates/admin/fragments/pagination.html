@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- 
+        智能分页组件
+        参数：
+        - pageData: PageResponse 对象
+        - baseUrl: 基础URL (如 /admin/users)
+        - params: 额外的查询参数 (如 keyword, action 等)
+    -->
+    <nav th:fragment="pagination(pageData, baseUrl, params)" th:if="${pageData.totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <!-- 上一页 -->
+            <li class="page-item" th:classappend="${pageData.currentPage == 0} ? 'disabled'">
+                <a class="page-link" 
+                   th:href="${pageData.currentPage > 0} ? @{${baseUrl}(page=${pageData.currentPage - 1}, size=${pageData.pageSize}, ${params})} : '#'"
+                   aria-label="上一页">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            
+            <!-- 首页 (当当前页 > 2 时显示) -->
+            <li class="page-item" th:if="${pageData.currentPage > 2}">
+                <a class="page-link" th:href="@{${baseUrl}(page=0, size=${pageData.pageSize}, ${params})}">1</a>
+            </li>
+            
+            <!-- 省略号 (当当前页 > 3 时显示) -->
+            <li class="page-item disabled" th:if="${pageData.currentPage > 3}">
+                <span class="page-link">...</span>
+            </li>
+            
+            <!-- 当前页附近的页码 (显示前2页、当前页、后2页) -->
+            <th:block th:with="startPage=${pageData.currentPage - 2 < 0 ? 0 : pageData.currentPage - 2}, 
+                              endPage=${pageData.currentPage + 2 >= pageData.totalPages ? pageData.totalPages - 1 : pageData.currentPage + 2}">
+                <li class="page-item" 
+                    th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                    th:classappend="${i == pageData.currentPage} ? 'active'">
+                    <a class="page-link" 
+                       th:href="@{${baseUrl}(page=${i}, size=${pageData.pageSize}, ${params})}" 
+                       th:text="${i + 1}"></a>
+                </li>
+            </th:block>
+            
+            <!-- 省略号 (当当前页 < 总页数-4 时显示) -->
+            <li class="page-item disabled" th:if="${pageData.currentPage < pageData.totalPages - 4}">
+                <span class="page-link">...</span>
+            </li>
+            
+            <!-- 末页 (当当前页 < 总页数-3 时显示) -->
+            <li class="page-item" th:if="${pageData.currentPage < pageData.totalPages - 3}">
+                <a class="page-link" 
+                   th:href="@{${baseUrl}(page=${pageData.totalPages - 1}, size=${pageData.pageSize}, ${params})}"
+                   th:text="${pageData.totalPages}"></a>
+            </li>
+            
+            <!-- 下一页 -->
+            <li class="page-item" th:classappend="${pageData.currentPage >= pageData.totalPages - 1} ? 'disabled'">
+                <a class="page-link" 
+                   th:href="${pageData.currentPage < pageData.totalPages - 1} ? @{${baseUrl}(page=${pageData.currentPage + 1}, size=${pageData.pageSize}, ${params})} : '#'"
+                   aria-label="下一页">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+        
+        <!-- 分页信息 -->
+        <div class="text-center text-muted small mt-2">
+            共 <strong th:text="${pageData.totalElements}">0</strong> 条记录，
+            当前第 <strong th:text="${pageData.currentPage + 1}">1</strong> / <strong th:text="${pageData.totalPages}">1</strong> 页
+        </div>
+    </nav>
+</body>
+</html>

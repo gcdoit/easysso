@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <!-- 动态标题 -->
+    <th:block th:replace="~{admin/fragments/layout :: head(${isEdit ? '编辑客户端' : '创建客户端'})}"></th:block>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav th:replace="~{admin/fragments/layout :: navbar}"></nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左侧菜单栏 -->
+            <nav th:replace="~{admin/fragments/layout :: sidebar('clients')}"></nav>
+
+            <!-- 主内容区域 -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2" th:text="${isEdit ? '编辑客户端' : '创建客户端'}">客户端表单</h1>
+                </div>
+
+                <!-- 错误消息 -->
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- 客户端表单 -->
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="${isEdit} ? @{/admin/clients/{id}(id=${clientDatabaseId})} : @{/admin/clients}" method="post" th:object="${client}">
+                            
+                            <!-- 全局验证错误提示 -->
+                            <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <strong>表单验证失败，请检查以下问题：</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                                </ul>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            
+                            <!-- Client ID -->
+                            <div class="mb-3" th:if="${!isEdit}">
+                                <label for="clientId" class="form-label">Client ID <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="clientId" th:field="*{clientId}"
+                                       th:classappend="${#fields.hasErrors('clientId')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('clientId')}" th:errors="*{clientId}"></div>
+                            </div>
+                            
+                            <!-- Client ID (编辑时只读显示) -->
+                            <div class="mb-3" th:if="${isEdit}">
+                                <label for="clientIdDisplay" class="form-label">Client ID</label>
+                                <input type="text" class="form-control" id="clientIdDisplay" th:value="${clientId}" readonly>
+                            </div>
+
+                            <!-- Client Secret (仅创建时) -->
+                            <div class="mb-3" th:if="${!isEdit}">
+                                <label for="clientSecret" class="form-label">Client Secret <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="clientSecret" th:field="*{clientSecret}" 
+                                       th:classappend="${#fields.hasErrors('clientSecret')} ? 'is-invalid' : ''"
+                                       placeholder="请输入客户端密钥" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('clientSecret')}" th:errors="*{clientSecret}"></div>
+                                <small class="form-text text-muted">创建后将无法再次查看，请妥善保存。</small>
+                            </div>
+
+                            <!-- 客户端名称 -->
+                            <div class="mb-3">
+                                <label for="clientName" class="form-label">客户端名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="clientName" th:field="*{clientName}" 
+                                       th:classappend="${#fields.hasErrors('clientName')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('clientName')}" th:errors="*{clientName}"></div>
+                            </div>
+
+                            <!-- 回调地址 -->
+                            <div class="mb-3">
+                                <label for="redirectUrisText" class="form-label">回调地址 <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="redirectUrisText" name="redirectUrisText" rows="3" 
+                                          th:classappend="${#fields.hasErrors('redirectUris')} ? 'is-invalid' : ''"
+                                          placeholder="每行一个URL，例如：http://localhost:8080/login/oauth2/code/sso" required
+                                          th:text="${isEdit} ? ${#strings.listJoin(client.redirectUris, '&#10;')} : ''"></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('redirectUris')}" th:errors="*{redirectUris}"></div>
+                                <small class="form-text text-muted">每行一个回调地址</small>
+                            </div>
+
+                            <!-- 登出回调地址 -->
+                            <div class="mb-3">
+                                <label for="postLogoutRedirectUrisText" class="form-label">登出回调地址</label>
+                                <textarea class="form-control" id="postLogoutRedirectUrisText" name="postLogoutRedirectUrisText" rows="2" 
+                                          placeholder="每行一个URL（可选）"
+                                          th:text="${isEdit && client.postLogoutRedirectUris != null} ? ${#strings.listJoin(client.postLogoutRedirectUris, '&#10;')} : ''"></textarea>
+                            </div>
+
+                            <!-- Scope -->
+                            <div class="mb-3">
+                                <label class="form-label">Scope <span class="text-danger">*</span></label>
+                                <div th:if="${#fields.hasErrors('scopes')}" class="alert alert-danger alert-sm py-1 mb-2" role="alert">
+                                    <small th:errors="*{scopes}"></small>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="scopes" value="openid" id="scope_openid"
+                                                   th:checked="${client.scopes != null && #lists.contains(client.scopes, 'openid')}">
+                                            <label class="form-check-label" for="scope_openid">openid</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="scopes" value="profile" id="scope_profile"
+                                                   th:checked="${client.scopes != null && #lists.contains(client.scopes, 'profile')}">
+                                            <label class="form-check-label" for="scope_profile">profile</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="scopes" value="email" id="scope_email"
+                                                   th:checked="${client.scopes != null && #lists.contains(client.scopes, 'email')}">
+                                            <label class="form-check-label" for="scope_email">email</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="scopes" value="phone" id="scope_phone"
+                                                   th:checked="${client.scopes != null && #lists.contains(client.scopes, 'phone')}">
+                                            <label class="form-check-label" for="scope_phone">phone</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="scopes" value="roles" id="scope_roles"
+                                                   th:checked="${client.scopes != null && #lists.contains(client.scopes, 'roles')}">
+                                            <label class="form-check-label" for="scope_roles">roles</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="scopes" value="department" id="scope_department"
+                                                   th:checked="${client.scopes != null && #lists.contains(client.scopes, 'department')}">
+                                            <label class="form-check-label" for="scope_department">department</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 授权类型 -->
+                            <div class="mb-3">
+                                <label class="form-label">授权类型 <span class="text-danger">*</span></label>
+                                <div th:if="${#fields.hasErrors('authorizationGrantTypes')}" class="alert alert-danger alert-sm py-1 mb-2" role="alert">
+                                    <small th:errors="*{authorizationGrantTypes}"></small>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="authorizationGrantTypes" value="authorization_code" id="grant_code"
+                                                   th:checked="${client.authorizationGrantTypes != null && #lists.contains(client.authorizationGrantTypes, 'authorization_code')}">
+                                            <label class="form-check-label" for="grant_code">authorization_code</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="authorizationGrantTypes" value="refresh_token" id="grant_refresh"
+                                                   th:checked="${client.authorizationGrantTypes != null && #lists.contains(client.authorizationGrantTypes, 'refresh_token')}">
+                                            <label class="form-check-label" for="grant_refresh">refresh_token</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="authorizationGrantTypes" value="client_credentials" id="grant_credentials"
+                                                   th:checked="${client.authorizationGrantTypes != null && #lists.contains(client.authorizationGrantTypes, 'client_credentials')}">
+                                            <label class="form-check-label" for="grant_credentials">client_credentials</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 需要用户同意 -->
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" th:field="*{requireAuthorizationConsent}" id="requireConsent">
+                                    <label class="form-check-label" for="requireConsent">需要用户同意（首次授权时显示同意页面）</label>
+                                </div>
+                            </div>
+
+                            <!-- Token 有效期 -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="accessTokenTtl" class="form-label">Access Token 有效期（分钟）</label>
+                                        <input type="number" class="form-control" id="accessTokenTtl" th:field="*{accessTokenTtlMinutes}" min="1" value="30">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="refreshTokenTtl" class="form-label">Refresh Token 有效期（天）</label>
+                                        <input type="number" class="form-control" id="refreshTokenTtl" th:field="*{refreshTokenTtlDays}" min="1" value="7">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 按钮 -->
+                            <div class="mb-3">
+                                <button type="submit" class="btn btn-primary">保存</button>
+                                <a th:href="@{/admin/clients}" class="btn btn-secondary">取消</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <div th:replace="~{admin/fragments/layout :: scripts}"></div>
+    
+    <!-- 表单处理脚本 -->
+    <script>
+        // 处理多行文本转换为Set
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // 处理 redirectUris
+            const redirectUrisTextarea = document.getElementById('redirectUris');
+            const redirectUris = redirectUrisTextarea.value.split('\n').filter(uri => uri.trim());
+            redirectUrisTextarea.value = '';
+            redirectUris.forEach(uri => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'redirectUris';
+                input.value = uri.trim();
+                this.appendChild(input);
+            });
+            
+            // 处理 postLogoutRedirectUris
+            const postLogoutUrisTextarea = document.getElementById('postLogoutRedirectUris');
+            if (postLogoutUrisTextarea.value.trim()) {
+                const postLogoutUris = postLogoutUrisTextarea.value.split('\n').filter(uri => uri.trim());
+                postLogoutUrisTextarea.value = '';
+                postLogoutUris.forEach(uri => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'postLogoutRedirectUris';
+                    input.value = uri.trim();
+                    this.appendChild(input);
+                });
+            }
+            
+            // 处理 scopes
+            document.querySelectorAll('input[id^="scope_"]:checked').forEach(checkbox => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'scopes';
+                input.value = checkbox.value;
+                this.appendChild(input);
+            });
+            
+            // 处理 authorizationGrantTypes
+            document.querySelectorAll('input[id^="grant_"]:checked').forEach(checkbox => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'authorizationGrantTypes';
+                input.value = checkbox.value;
+                this.appendChild(input);
+            });
+        });
+    </script>
+</body>
+</html>

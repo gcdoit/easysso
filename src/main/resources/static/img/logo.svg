@@ -1,0 +1,52 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A90E2" />
+      <stop offset="100%" stop-color="#2C5AA0" />
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="20" />
+      <feOffset dx="0" dy="15" result="offsetblur" />
+      <feFlood flood-color="rgba(0,0,0,0.15)" />
+      <feComposite in2="offsetblur" operator="in" />
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 背景圆形 -->
+  <circle cx="512" cy="512" r="460" fill="url(#gradient)" filter="url(#softShadow)" />
+
+  <!-- 主图形：钥匙孔与对勾的结合体 -->
+  <g transform="translate(512, 512) scale(3.5)">
+    <path d="M 0 -70
+             A 70 70 0 1 1 0 70
+             L 0 40
+             A 40 40 0 1 0 0 -40
+             Z
+             M -25 -15
+             L -10 0
+             L 40 -50
+             L 55 -35
+             L -10 30
+             L -40 0
+             Z"
+          fill="#FFFFFF"
+          stroke="#FFFFFF"
+          stroke-width="4"
+          stroke-linejoin="round">
+      <animateTransform
+        attributeName="transform"
+        type="scale"
+        values="1;1.05;1"
+        dur="2s"
+        repeatCount="indefinite"
+        additive="sum"
+        calcMode="spline"
+        keySplines="0.4 0 0.2 1; 0.4 0 0.2 1"
+      />
+    </path>
+  </g>
+</svg>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - EasySSO 管理后台'">EasySSO 管理后台</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    
+    <style>
+        body {
+            font-size: 0.875rem;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 48px 0 0;
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+            background: #f8f9fa;
+        }
+        
+        .sidebar-sticky {
+            position: relative;
+            top: 0;
+            height: calc(100vh - 48px);
+            padding-top: .5rem;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        
+        .sidebar .nav-link {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .sidebar .nav-link.active {
+            color: #206bc4;
+            background-color: rgba(32, 107, 196, 0.1);
+        }
+        
+        .sidebar .nav-link:hover {
+            color: #206bc4;
+        }
+        
+        main {
+            margin-left: 240px;
+            padding: 20px;
+        }
+        
+        .navbar {
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 顶部导航栏片段 -->
+    <nav th:fragment="navbar" class="navbar navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/admin}">
+                <img th:src="@{/img/logo.svg}" width="30" height="30" class="d-inline-block align-top" alt="">
+                EasySSO 管理后台
+            </a>
+            <div class="d-flex">
+                <!-- 动态获取当前登录用户名 -->
+                <span class="navbar-text me-3" sec:authentication="principal.username"></span>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-light btn-sm">退出登录</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 侧边栏片段 -->
+    <nav th:fragment="sidebar(activeMenu)" class="col-md-2 d-md-block sidebar">
+        <div class="sidebar-sticky">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeMenu == 'dashboard'} ? 'active' : ''" th:href="@{/admin}">
+                        📊 仪表盘
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeMenu == 'users'} ? 'active' : ''" th:href="@{/admin/users}">
+                        👥 用户管理
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeMenu == 'clients'} ? 'active' : ''" th:href="@{/admin/clients}">
+                        🔑 客户端管理
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeMenu == 'audit-logs'} ? 'active' : ''" th:href="@{/admin/audit-logs}">
+                        📋 审计日志
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 页脚脚本片段 -->
+    <div th:fragment="scripts">
+        <!-- Bootstrap JS -->
+        <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    </div>
+</body>
+</html>

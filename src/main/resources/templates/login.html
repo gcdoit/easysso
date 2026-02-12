@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - EasySSO</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+        }
+        
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo-container img {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+        }
+        
+        .logo-container h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #206bc4;
+            margin-bottom: 0.5rem;
+        }
+        
+        .logo-container p {
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+        
+        .card {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: none;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="card">
+            <div class="card-body p-4">
+                <!-- Logo 和标题 -->
+                <div class="logo-container">
+                    <img th:src="@{/img/logo.svg}" alt="EasySSO Logo">
+                    <h1>EasySSO</h1>
+                    <p>企业统一认证中心</p>
+                </div>
+                
+                <!-- 错误提示 -->
+                <div th:if="${param.error}" class="alert alert-danger alert-dismissible" role="alert">
+                    <div class="d-flex">
+                        <div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+                                <path d="M12 8l0 4"></path>
+                                <path d="M12 16l.01 0"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="alert-title">登录失败</h4>
+                            <div class="text-secondary">用户名或密码错误，请重试。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 登出成功提示 -->
+                <div th:if="${param.logout}" class="alert alert-success alert-dismissible" role="alert">
+                    <div class="d-flex">
+                        <div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M5 12l5 5l10 -10"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="alert-title">退出成功</h4>
+                            <div class="text-secondary">您已成功退出登录。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 账户锁定提示 -->
+                <div th:if="${param.locked}" class="alert alert-warning alert-dismissible" role="alert">
+                    <div class="d-flex">
+                        <div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+                                <path d="M12 9l0 4"></path>
+                                <path d="M12 16l.01 0"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="alert-title">账户已锁定</h4>
+                            <div class="text-secondary">账户已被锁定，请稍后再试。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 登录表单 -->
+                <form th:action="@{/login}" method="post">
+                    <!-- 用户名 -->
+                    <div class="mb-3">
+                        <label class="form-label" for="username">用户名</label>
+                        <div class="input-icon">
+                            <span class="input-icon-addon">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                    <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path>
+                                    <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+                                </svg>
+                            </span>
+                            <input 
+                                type="text" 
+                                id="username" 
+                                name="username" 
+                                class="form-control" 
+                                placeholder="请输入用户名" 
+                                required 
+                                autofocus
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- 密码 -->
+                    <div class="mb-3">
+                        <label class="form-label" for="password">密码</label>
+                        <div class="input-icon">
+                            <span class="input-icon-addon">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                    <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path>
+                                    <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path>
+                                    <path d="M8 11v-4a4 4 0 1 1 8 0v4"></path>
+                                </svg>
+                            </span>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-control" 
+                                placeholder="请输入密码" 
+                                required
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- 记住我 -->
+                    <div class="mb-3">
+                        <label class="form-check">
+                            <input type="checkbox" class="form-check-input" name="remember-me">
+                            <span class="form-check-label">记住我</span>
+                        </label>
+                    </div>
+                    
+                    <!-- CSRF Token (Spring Security 自动处理) -->
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    
+                    <!-- 登录按钮 -->
+                    <button type="submit" class="btn btn-primary w-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                            <path d="M9 11l3 3l8 -8"></path>
+                            <path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"></path>
+                        </svg>
+                        登 录
+                    </button>
+                </form>
+                
+                <!-- 底部提示 -->
+                <div class="form-footer">
+                    <small class="text-muted">
+                        默认管理员账户：admin / Admin@123456
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 版权信息 -->
+        <div class="text-center mt-3">
+            <small class="text-white opacity-75">
+                © 2025 EasySSO · 企业统一认证中心
+            </small>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

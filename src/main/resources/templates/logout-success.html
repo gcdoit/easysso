@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>退出成功 - EasySSO</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .logout-card {
+            width: 100%;
+            max-width: 460px;
+        }
+        
+        .card {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: none;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .success-icon svg {
+            width: 48px;
+            height: 48px;
+            color: white;
+        }
+        
+        .logout-content {
+            text-align: center;
+        }
+        
+        .logout-content h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        
+        .logout-content p {
+            color: #6c757d;
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="logout-card">
+        <div class="card">
+            <div class="card-body p-5">
+                <!-- 成功图标 -->
+                <div class="success-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                        <path d="M5 12l5 5l10 -10"></path>
+                    </svg>
+                </div>
+                
+                <!-- 退出信息 -->
+                <div class="logout-content">
+                    <h1>您已安全退出</h1>
+                    <p>
+                        您已成功退出 EasySSO 统一认证系统。<br>
+                        所有关联的应用会话可能仍然有效，<br>
+                        建议您同时退出各个应用系统。
+                    </p>
+                    
+                    <!-- 重新登录按钮 -->
+                    <a th:href="@{/login}" class="btn btn-primary w-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                            <path d="M9 11l3 3l8 -8"></path>
+                            <path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"></path>
+                        </svg>
+                        重新登录
+                    </a>
+                </div>
+                
+                <!-- 提示信息 -->
+                <div class="alert alert-info mt-3 mb-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                        <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+                        <path d="M12 8l.01 0"></path>
+                        <path d="M11 12l1 0l0 4l1 0"></path>
+                    </svg>
+                    <small>为了您的账户安全，建议关闭浏览器或清除浏览器缓存。</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 版权信息 -->
+        <div class="text-center mt-3">
+            <small class="text-white opacity-75">
+                © 2025 EasySSO · 企业统一认证中心
+            </small>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

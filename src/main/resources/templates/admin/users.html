@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{admin/fragments/layout :: head('用户管理')}"></head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav th:replace="~{admin/fragments/layout :: navbar}"></nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左侧菜单栏 -->
+            <nav th:replace="~{admin/fragments/layout :: sidebar('users')}"></nav>
+
+            <!-- 主内容区域 -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">用户管理</h1>
+                    <a th:href="@{/admin/users/create}" class="btn btn-primary">新建用户</a>
+                </div>
+
+                <!-- 消息提示 -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- 搜索框 -->
+                <form th:action="@{/admin/users}" method="get" class="mb-3">
+                    <div class="row g-2">
+                        <div class="col-md-9">
+                            <input type="text" class="form-control" name="keyword" th:value="${keyword}" placeholder="搜索用户名或显示名称">
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select" name="size">
+                                <option value="20" th:selected="${users.pageSize == 20}">每页20条</option>
+                                <option value="50" th:selected="${users.pageSize == 50}">每页50条</option>
+                                <option value="100" th:selected="${users.pageSize == 100}">每页100条</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <button class="btn btn-primary w-100" type="submit">搜索</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- 用户列表表格 -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>用户名</th>
+                                        <th>显示名称</th>
+                                        <th>邮箱</th>
+                                        <th>部门</th>
+                                        <th>角色</th>
+                                        <th>状态</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="user : ${users.content}">
+                                        <td th:text="${user.id}"></td>
+                                        <td th:text="${user.username}"></td>
+                                        <td th:text="${user.displayName}"></td>
+                                        <td th:text="${user.email}"></td>
+                                        <td th:text="${user.departmentName}"></td>
+                                        <td>
+                                            <span th:each="role, iterStat : ${user.roles}" 
+                                                  class="badge bg-secondary me-1" 
+                                                  th:text="${role.name}"></span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${user.accountLocked}" class="badge bg-danger">已锁定</span>
+                                            <span th:if="${!user.accountLocked && user.enabled}" class="badge bg-success">正常</span>
+                                            <span th:if="${!user.accountLocked && !user.enabled}" class="badge bg-warning">已禁用</span>
+                                        </td>
+                                        <td th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd')}"></td>
+                                        <td>
+                                            <a th:href="@{/admin/users/{id}/edit(id=${user.id})}" class="btn btn-sm btn-outline-primary">编辑</a>
+                                            
+                                            <form th:if="${user.accountLocked}" th:action="@{/admin/users/{id}/unlock(id=${user.id})}" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-warning">解锁</button>
+                                            </form>
+                                            
+                                            <form th:if="${!user.enabled}" th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}" method="post" class="d-inline">
+                                                <input type="hidden" name="enabled" value="true">
+                                                <button type="submit" class="btn btn-sm btn-outline-success">启用</button>
+                                            </form>
+                                            
+                                            <form th:if="${user.enabled}" th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}" method="post" class="d-inline">
+                                                <input type="hidden" name="enabled" value="false">
+                                                <button type="submit" class="btn btn-sm btn-outline-warning">禁用</button>
+                                            </form>
+                                            
+                                            <button type="button" class="btn btn-sm btn-outline-info" 
+                                                    data-bs-toggle="modal" 
+                                                    th:data-bs-target="'#resetPasswordModal' + ${user.id}">
+                                                重置密码
+                                            </button>
+                                            
+                                            <form th:if="${user.username != 'admin'}" th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定删除此用户吗？')">删除</button>
+                                            </form>
+                                            
+                                            <!-- 重置密码模态框 -->
+                                            <div class="modal fade" th:id="'resetPasswordModal' + ${user.id}" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <form th:action="@{/admin/users/{id}/reset-password(id=${user.id})}" method="post">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title">重置密码</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <input type="password" class="form-control" name="newPassword" placeholder="请输入新密码" required>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                                                <button type="submit" class="btn btn-primary">确定</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 智能分页 -->
+                        <nav th:if="${users.totalPages > 1}">
+                            <ul class="pagination justify-content-center">
+                                <!-- 上一页 -->
+                                <li class="page-item" th:classappend="${users.currentPage == 0} ? 'disabled'">
+                                    <a class="page-link" 
+                                       th:href="${users.currentPage > 0} ? @{/admin/users(page=${users.currentPage - 1}, size=${users.pageSize}, keyword=${keyword})} : '#'"
+                                       aria-label="上一页">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                
+                                <!-- 首页 (当前页 > 2 时显示) -->
+                                <li class="page-item" th:if="${users.currentPage > 2}">
+                                    <a class="page-link" th:href="@{/admin/users(page=0, size=${users.pageSize}, keyword=${keyword})}">1</a>
+                                </li>
+                                
+                                <!-- 省略号 (当前页 > 3 时显示) -->
+                                <li class="page-item disabled" th:if="${users.currentPage > 3}">
+                                    <span class="page-link">...</span>
+                                </li>
+                                
+                                <!-- 当前页附近的页码 (显示前2页、当前页、后2页) -->
+                                <th:block th:with="startPage=${users.currentPage - 2 < 0 ? 0 : users.currentPage - 2}, 
+                                                  endPage=${users.currentPage + 2 >= users.totalPages ? users.totalPages - 1 : users.currentPage + 2}">
+                                    <li class="page-item" 
+                                        th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                        th:classappend="${i == users.currentPage} ? 'active'">
+                                        <a class="page-link" 
+                                           th:href="@{/admin/users(page=${i}, size=${users.pageSize}, keyword=${keyword})}" 
+                                           th:text="${i + 1}"></a>
+                                    </li>
+                                </th:block>
+                                
+                                <!-- 省略号 (当前页 < 总页数-4 时显示) -->
+                                <li class="page-item disabled" th:if="${users.currentPage < users.totalPages - 4}">
+                                    <span class="page-link">...</span>
+                                </li>
+                                
+                                <!-- 末页 (当前页 < 总页数-3 时显示) -->
+                                <li class="page-item" th:if="${users.currentPage < users.totalPages - 3}">
+                                    <a class="page-link" 
+                                       th:href="@{/admin/users(page=${users.totalPages - 1}, size=${users.pageSize}, keyword=${keyword})}"
+                                       th:text="${users.totalPages}"></a>
+                                </li>
+                                
+                                <!-- 下一页 -->
+                                <li class="page-item" th:classappend="${users.currentPage >= users.totalPages - 1} ? 'disabled'">
+                                    <a class="page-link" 
+                                       th:href="${users.currentPage < users.totalPages - 1} ? @{/admin/users(page=${users.currentPage + 1}, size=${users.pageSize}, keyword=${keyword})} : '#'"
+                                       aria-label="下一页">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                            
+                            <!-- 分页信息 -->
+                            <div class="text-center text-muted small mt-2">
+                                共 <strong th:text="${users.totalElements}">0</strong> 条记录，
+                                当前第 <strong th:text="${users.currentPage + 1}">1</strong> / <strong th:text="${users.totalPages}">1</strong> 页
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <div th:replace="~{admin/fragments/layout :: scripts}"></div>
+</body>
+</html>

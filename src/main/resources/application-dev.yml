@@ -1,0 +1,9 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update # 仅开发环境允许自动更新
+    show-sql: true
+
+logging:
+  level:
+    org.springframework.security: DEBUG
